@@ -5,9 +5,12 @@
 
 # Read more: https://github.com/cyu/rack-cors
 
+
 Rails.application.config.middleware.insert_before 0, Rack::Cors do
   allow do
-    origins "*"
+    origins "https://thoque579.github.io",
+            "http://localhost:5500",
+            "http://127.0.0.1:5500"
 
     resource "*",
       headers: :any,
