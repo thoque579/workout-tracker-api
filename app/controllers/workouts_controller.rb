@@ -1,11 +1,14 @@
 class WorkoutsController < ApplicationController
   before_action :set_workout, only: [:show, :update]
 
-  def index
-    render json: Workout.order(created_at: :desc).as_json(
-      include: :routine
-    )
-  end
+def index
+  render json: Workout.order(created_at: :desc).as_json(
+    include: {
+      routine: {},
+      workout_sets: { include: :exercise }
+    }
+  )
+end
 
   def show
     render json: @workout.as_json(
@@ -18,7 +21,7 @@ class WorkoutsController < ApplicationController
 
   def create
     workout = Workout.new(workout_params)
-    workout.started_at = Time.current
+    workout.started_at ||= Time.current
 
     if workout.save
       render json: workout, status: :created
@@ -40,6 +43,6 @@ class WorkoutsController < ApplicationController
   end
 
   def workout_params
-    params.require(:workout).permit(:routine_id)
+    params.require(:workout).permit(:routine_id, :started_at)
   end
 end
