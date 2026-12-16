@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_01_202850) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_08_203658) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -18,5 +18,59 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_01_202850) do
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "muscle_group_id", null: false
+    t.index ["muscle_group_id"], name: "index_exercises_on_muscle_group_id"
   end
+
+  create_table "muscle_groups", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "name", null: false
+  end
+
+  create_table "routine_exercises", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "position"
+    t.integer "target_sets"
+    t.integer "target_reps"
+    t.bigint "routine_id", null: false
+    t.bigint "exercise_id", null: false
+    t.index ["exercise_id"], name: "index_routine_exercises_on_exercise_id"
+    t.index ["routine_id"], name: "index_routine_exercises_on_routine_id"
+  end
+
+  create_table "routines", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "name"
+  end
+
+  create_table "workout_sets", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "workout_id", null: false
+    t.bigint "exercise_id", null: false
+    t.integer "set_number"
+    t.decimal "weight"
+    t.integer "reps"
+    t.index ["exercise_id"], name: "index_workout_sets_on_exercise_id"
+    t.index ["workout_id"], name: "index_workout_sets_on_workout_id"
+  end
+
+  create_table "workouts", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "started_at"
+    t.datetime "ended_at"
+    t.bigint "routine_id", null: false
+    t.index ["routine_id"], name: "index_workouts_on_routine_id"
+  end
+
+  add_foreign_key "exercises", "muscle_groups"
+  add_foreign_key "routine_exercises", "exercises"
+  add_foreign_key "routine_exercises", "routines"
+  add_foreign_key "workout_sets", "exercises"
+  add_foreign_key "workout_sets", "workouts"
+  add_foreign_key "workouts", "routines"
 end
